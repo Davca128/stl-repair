@@ -1,0 +1,27 @@
+{
+    "cas": "2026-04-13T12:59:57.272789",
+    "vstupni_soubor": "test_files/frame_box_body_v2.stl",
+    "vystupni_soubor": "output/frame_box_body_v2_final.stl",
+    "analyza_pred_opravou": {
+        "watertight": true,
+        "non_manifold_hrany": 0,
+        "invertovane_normaly": 0,
+        "objem": 11095.258936317186,
+        "povrch": 20597.565278873986
+    },
+    "opravy_provedeny": [
+        "Odstranění duplicitních vrcholů/trojúhelníků"
+    ],
+    "analyza_po_oprave": {
+        "watertight": true,
+        "non_manifold_hrany": 0,
+        "invertovane_normaly": 0,
+        "objem": 11095.258936317268,
+        "povrch": 20597.565278873986
+    },
+    "optimalizace": {
+        "puvodni_pocet_trojuhelniku": 9094,
+        "konecny_pocet_trojuhelniku": 5402,
+        "redukce_procent": 40.59819661315153
+    }
+}

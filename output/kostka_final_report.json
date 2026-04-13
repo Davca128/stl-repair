@@ -1,0 +1,27 @@
+{
+    "cas": "2026-04-13T12:46:28.899483",
+    "vstupni_soubor": "test_files/kostka.stl",
+    "vystupni_soubor": "output/kostka_final.stl",
+    "analyza_pred_opravou": {
+        "watertight": true,
+        "non_manifold_hrany": 0,
+        "invertovane_normaly": 0,
+        "objem": 1.0,
+        "povrch": 6.0
+    },
+    "opravy_provedeny": [
+        "Odstranění duplicitních vrcholů/trojúhelníků"
+    ],
+    "analyza_po_oprave": {
+        "watertight": true,
+        "non_manifold_hrany": 0,
+        "invertovane_normaly": 0,
+        "objem": 1.0,
+        "povrch": 6.0
+    },
+    "optimalizace": {
+        "puvodni_pocet_trojuhelniku": 12,
+        "konecny_pocet_trojuhelniku": 12,
+        "redukce_procent": 0.0
+    }
+}

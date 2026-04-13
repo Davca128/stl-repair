@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STL Repair</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+        
+        nav { background: white; border-bottom: 1px solid #e5e5e5; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .logo-icon { width: 28px; height: 28px; background: #185FA5; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+        
+        .hero { text-align: center; padding: 56px 24px 40px; }
+        .hero h1 { font-size: 32px; font-weight: 600; margin-bottom: 12px; }
+        .hero p { font-size: 16px; color: #666; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+        
+        .main { max-width: 720px; margin: 0 auto; padding: 0 24px 64px; }
+        
+        .upload-zone { border: 2px dashed #d0d0d0; border-radius: 12px; padding: 56px 24px; text-align: center; background: white; margin-bottom: 20px; cursor: pointer; transition: border-color 0.2s; }
+        .upload-zone:hover { border-color: #185FA5; }
+        .upload-zone.dragover { border-color: #185FA5; background: #f0f7ff; }
+        .upload-icon { font-size: 36px; margin-bottom: 12px; }
+        .upload-zone h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .upload-zone p { font-size: 14px; color: #888; }
+        .upload-zone input { display: none; }
+        
+        .card { background: white; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .card h3 { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 18px; }
+        
+        .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .setting-row:last-child { margin-bottom: 0; }
+        .setting-label { font-size: 14px; font-weight: 500; }
+        .setting-desc { font-size: 12px; color: #888; margin-top: 2px; }
+        .slider-wrap { display: flex; align-items: center; gap: 10px; }
+        .slider-val { font-size: 14px; font-weight: 600; min-width: 40px; text-align: right; }
+        input[type=range] { width: 130px; accent-color: #185FA5; }
+        
+        .toggle { width: 38px; height: 22px; background: #185FA5; border-radius: 11px; position: relative; cursor: pointer; flex-shrink: 0; }
+        .toggle.off { background: #d0d0d0; }
+        .toggle::after { content: ''; width: 18px; height: 18px; background: white; border-radius: 50%; position: absolute; top: 2px; right: 2px; transition: all 0.2s; }
+        .toggle.off::after { right: auto; left: 2px; }
+        
+        .btn-primary { width: 100%; padding: 14px; background: #185FA5; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; transition: background 0.2s; }
+        .btn-primary:hover { background: #0c447c; }
+        .btn-primary:disabled { background: #a0b8d0; cursor: not-allowed; }
+        .btn-secondary { width: 100%; padding: 12px; background: white; color: #1a1a1a; border: 1px solid #d0d0d0; border-radius: 8px; font-size: 14px; cursor: pointer; transition: background 0.2s; }
+        .btn-secondary:hover { background: #f5f5f5; }
+        
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .metric { background: #f5f5f5; border-radius: 8px; padding: 16px; }
+        .metric-label { font-size: 12px; color: #888; margin-bottom: 6px; }
+        .metric-value { font-size: 24px; font-weight: 600; }
+        .metric-sub { font-size: 12px; color: #888; margin-top: 4px; }
+        
+        .report-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .report-row:last-child { border-bottom: none; }
+        .report-label { color: #666; }
+        .report-val { font-weight: 500; }
+        .ok { color: #1D9E75; font-weight: 600; }
+        .err { color: #D85A30; font-weight: 600; }
+        
+        .loader { display: none; text-align: center; padding: 32px; }
+        .loader.active { display: block; }
+        .spinner { width: 36px; height: 36px; border: 3px solid #e5e5e5; border-top-color: #185FA5; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .result { display: none; }
+        .result.active { display: block; }
+        
+        .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; }
+        .alert-err { background: #fff0ed; color: #993C1D; border: 1px solid #f5c4b3; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <div class="logo-icon">▲</div>
+        STL Repair
+    </div>
+    <span style="font-size: 13px; color: #888;">Automatická oprava a optimalizace STL souborů</span>
+</nav>
+
+<div class="hero">
+    <h1>Opravte váš STL soubor okamžitě</h1>
+    <p>Nahrajte 3D model, automaticky detekujeme chyby, opravíme je a optimalizujeme mesh pro 3D tisk.</p>
+</div>
+
+<div class="main">
+
+    <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📂</div>
+        <h3>Přetáhněte STL soubor sem</h3>
+        <p>nebo klikněte pro výběr souboru · max. 50 MB</p>
+        <input type="file" id="fileInput" accept=".stl">
+    </div>
+
+    <div class="card" id="settingsCard">
+        <h3>Nastavení</h3>
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">Optimalizace meshe</div>
+                <div class="setting-desc">Redukce počtu trojúhelníků</div>
+            </div>
+            <div class="slider-wrap">
+                <input type="range" min="10" max="90" value="50" id="slider">
+                <span class="slider-val" id="sliderVal">50%</span>
+            </div>
+        </div>
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">Automatická oprava normál</div>
+                <div class="setting-desc">Opraví špatně otočené trojúhelníky</div>
+            </div>
+            <div class="toggle" id="toggleNormaly"></div>
+        </div>
+        <div class="setting-row">
+            <div>
+                <div class="setting-label">Vyplnění děr</div>
+                <div class="setting-desc">Uzavře otevřené plochy v modelu</div>
+            </div>
+            <div class="toggle" id="toggleDiry"></div>
+        </div>
+    </div>
+
+    <button class="btn-primary" id="btnOprav" disabled>Vyberte soubor pro zpracování</button>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p style="color: #888; font-size: 14px;">Zpracovávám soubor, čekejte prosím...</p>
+    </div>
+
+    <div class="result" id="result">
+        <div id="alertBox"></div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-label">Trojúhelníky</div>
+                <div class="metric-value" id="mTrojuhelniky">—</div>
+                <div class="metric-sub" id="mTrojuhelnikyPuvodni"></div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Redukce</div>
+                <div class="metric-value" id="mRedukce">—</div>
+                <div class="metric-sub">ušetřeno</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Stav modelu</div>
+                <div class="metric-value" id="mStav" style="font-size: 15px; margin-top: 6px;">—</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Detailní report</h3>
+            <div class="report-row">
+                <span class="report-label">Non-manifold hrany</span>
+                <span class="report-val" id="rNonManifold">—</span>
+            </div>
+            <div class="report-row">
+                <span class="report-label">Invertované normály</span>
+                <span class="report-val" id="rNormaly">—</span>
+            </div>
+            <div class="report-row">
+                <span class="report-label">Objem</span>
+                <span class="report-val" id="rObjem">—</span>
+            </div>
+            <div class="report-row">
+                <span class="report-label">Povrchová plocha</span>
+                <span class="report-val" id="rPovrch">—</span>
+            </div>
+        </div>
+
+        <button class="btn-primary" id="btnStahni">Stáhnout opravený STL soubor</button>
+        <button class="btn-secondary" onclick="resetForm()">Zpracovat další soubor</button>
+    </div>
+
+</div>
+
+<script>
+    let souborId = null;
+    let vybranySoubor = null;
+
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput");
+    const btnOprav = document.getElementById("btnOprav");
+    const slider = document.getElementById("slider");
+    const sliderVal = document.getElementById("sliderVal");
+
+    slider.addEventListener("input", () => {
+        sliderVal.textContent = slider.value + "%";
+    });
+
+    document.querySelectorAll(".toggle").forEach(t => {
+        t.addEventListener("click", () => t.classList.toggle("off"));
+    });
+
+    uploadZone.addEventListener("click", () => fileInput.click());
+
+    uploadZone.addEventListener("dragover", e => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+    });
+
+    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+
+    uploadZone.addEventListener("drop", e => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        const soubor = e.dataTransfer.files[0];
+        if (soubor) nastavSoubor(soubor);
+    });
+
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files[0]) nastavSoubor(fileInput.files[0]);
+    });
+
+    function nastavSoubor(soubor) {
+        vybranySoubor = soubor;
+        uploadZone.querySelector("h3").textContent = soubor.name;
+        uploadZone.querySelector("p").textContent = (soubor.size / 1024 / 1024).toFixed(2) + " MB";
+        btnOprav.disabled = false;
+        btnOprav.textContent = "Opravit a optimalizovat";
+        document.getElementById("result").classList.remove("active");
+    }
+
+    btnOprav.addEventListener("click", async () => {
+        if (!vybranySoubor) return;
+
+        document.getElementById("loader").classList.add("active");
+        document.getElementById("result").classList.remove("active");
+        btnOprav.disabled = true;
+
+        const formData = new FormData();
+        formData.append("soubor", vybranySoubor);
+        formData.append("procento", slider.value);
+
+        try {
+            const res = await fetch("/oprav", { method: "POST", body: formData });
+            const data = await res.json();
+
+            document.getElementById("loader").classList.remove("active");
+
+            if (data.chyba) {
+                document.getElementById("alertBox").innerHTML = `<div class="alert alert-err">${data.chyba}</div>`;
+                document.getElementById("result").classList.add("active");
+                return;
+            }
+
+            souborId = data.soubor_id;
+
+            document.getElementById("mTrojuhelniky").textContent = data.optimalizace.konecny_pocet.toLocaleString();
+            document.getElementById("mTrojuhelnikyPuvodni").textContent = "z původních " + data.optimalizace.puvodni_pocet.toLocaleString();
+            document.getElementById("mRedukce").textContent = data.optimalizace.redukce_procent + "%";
+
+            const watertight = data.analyza_po.watertight;
+            document.getElementById("mStav").innerHTML = watertight
+                ? '<span class="ok">Vodotěsný</span>'
+                : '<span class="err">Má chyby</span>';
+
+            const nm = data.analyza_pred.non_manifold_edges;
+            document.getElementById("rNonManifold").innerHTML = nm === 0
+                ? '<span class="ok">0 nalezeno</span>'
+                : `<span class="err">${nm} nalezeno</span>`;
+
+            const inv = data.analyza_pred.inverted_normals;
+            document.getElementById("rNormaly").innerHTML = inv === 0
+                ? '<span class="ok">0 nalezeno</span>'
+                : `<span class="err">${inv} nalezeno</span>`;
+
+            document.getElementById("rObjem").textContent = data.analyza_pred.volume.toLocaleString();
+            document.getElementById("rPovrch").textContent = data.analyza_pred.surface_area.toLocaleString();
+
+            document.getElementById("alertBox").innerHTML = "";
+            document.getElementById("result").classList.add("active");
+            btnOprav.disabled = false;
+
+        } catch (e) {
+            document.getElementById("loader").classList.remove("active");
+            document.getElementById("alertBox").innerHTML = `<div class="alert alert-err">Chyba při komunikaci se serverem.</div>`;
+            document.getElementById("result").classList.add("active");
+            btnOprav.disabled = false;
+        }
+    });
+
+    document.getElementById("btnStahni").addEventListener("click", () => {
+        if (souborId) window.location.href = "/stahni/" + souborId;
+    });
+
+    function resetForm() {
+        vybranySoubor = null;
+        souborId = null;
+        fileInput.value = "";
+        uploadZone.querySelector("h3").textContent = "Přetáhněte STL soubor sem";
+        uploadZone.querySelector("p").textContent = "nebo klikněte pro výběr souboru · max. 50 MB";
+        btnOprav.disabled = true;
+        btnOprav.textContent = "Vyberte soubor pro zpracování";
+        document.getElementById("result").classList.remove("active");
+        document.getElementById("loader").classList.remove("active");
+    }
+</script>
+
+</body>
+</html>
