@@ -35,6 +35,8 @@ python app.py
 Open http://127.0.0.1:5000 in your browser.
 
 ## Project structure
+
+```
 stl-repair/
 ├── app.py          # Flask server
 ├── loader.py       # STL file loading
@@ -43,7 +45,8 @@ stl-repair/
 ├── optimizer.py    # Mesh decimation and optimization
 ├── reporter.py     # Report generation
 └── templates/
-└── index.html  # Web interface
+    └── index.html  # Web interface
+```
 
 ## Author
 
