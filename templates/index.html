@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -80,29 +80,29 @@
         <div class="logo-icon">▲</div>
         STL Repair
     </div>
-    <span style="font-size: 13px; color: #888;">Automatická oprava a optimalizace STL souborů</span>
+    <span style="font-size: 13px; color: #888;">Automatic STL file repair and optimization</span>
 </nav>
 
 <div class="hero">
-    <h1>Opravte váš STL soubor okamžitě</h1>
-    <p>Nahrajte 3D model, automaticky detekujeme chyby, opravíme je a optimalizujeme mesh pro 3D tisk.</p>
+    <h1>Repair your STL file instantly</h1>
+    <p>Upload your 3D model, we'll automatically detect and fix errors, optimize the mesh and return a file ready for printing.</p>
 </div>
 
 <div class="main">
 
     <div class="upload-zone" id="uploadZone">
         <div class="upload-icon">📂</div>
-        <h3>Přetáhněte STL soubor sem</h3>
-        <p>nebo klikněte pro výběr souboru · max. 50 MB</p>
+        <h3>Drag and drop your STL file here</h3>
+        <p>or click to browse · max 50 MB</p>
         <input type="file" id="fileInput" accept=".stl">
     </div>
 
     <div class="card" id="settingsCard">
-        <h3>Nastavení</h3>
+        <h3>Settings</h3>
         <div class="setting-row">
             <div>
-                <div class="setting-label">Optimalizace meshe</div>
-                <div class="setting-desc">Redukce počtu trojúhelníků</div>
+                <div class="setting-label">Mesh optimization</div>
+                <div class="setting-desc">Reduce triangle count</div>
             </div>
             <div class="slider-wrap">
                 <input type="range" min="10" max="90" value="50" id="slider">
@@ -111,25 +111,25 @@
         </div>
         <div class="setting-row">
             <div>
-                <div class="setting-label">Automatická oprava normál</div>
-                <div class="setting-desc">Opraví špatně otočené trojúhelníky</div>
+                <div class="setting-label">Auto-fix normals</div>
+                <div class="setting-desc">Fix inverted face orientations</div>
             </div>
-            <div class="toggle" id="toggleNormaly"></div>
+            <div class="toggle" id="toggleNormals"></div>
         </div>
         <div class="setting-row">
             <div>
-                <div class="setting-label">Vyplnění děr</div>
-                <div class="setting-desc">Uzavře otevřené plochy v modelu</div>
+                <div class="setting-label">Fill holes</div>
+                <div class="setting-desc">Close open surfaces in the model</div>
             </div>
-            <div class="toggle" id="toggleDiry"></div>
+            <div class="toggle" id="toggleHoles"></div>
         </div>
     </div>
 
-    <button class="btn-primary" id="btnOprav" disabled>Vyberte soubor pro zpracování</button>
+    <button class="btn-primary" id="btnRepair" disabled>Select a file to get started</button>
 
     <div class="loader" id="loader">
         <div class="spinner"></div>
-        <p style="color: #888; font-size: 14px;">Zpracovávám soubor, čekejte prosím...</p>
+        <p style="color: #888; font-size: 14px;">Processing your file, please wait...</p>
     </div>
 
     <div class="result" id="result">
@@ -137,54 +137,54 @@
 
         <div class="metrics">
             <div class="metric">
-                <div class="metric-label">Trojúhelníky</div>
-                <div class="metric-value" id="mTrojuhelniky">—</div>
-                <div class="metric-sub" id="mTrojuhelnikyPuvodni"></div>
+                <div class="metric-label">Triangles</div>
+                <div class="metric-value" id="mTriangles">—</div>
+                <div class="metric-sub" id="mTrianglesOriginal"></div>
             </div>
             <div class="metric">
-                <div class="metric-label">Redukce</div>
-                <div class="metric-value" id="mRedukce">—</div>
-                <div class="metric-sub">ušetřeno</div>
+                <div class="metric-label">Reduction</div>
+                <div class="metric-value" id="mReduction">—</div>
+                <div class="metric-sub">saved</div>
             </div>
             <div class="metric">
-                <div class="metric-label">Stav modelu</div>
-                <div class="metric-value" id="mStav" style="font-size: 15px; margin-top: 6px;">—</div>
+                <div class="metric-label">Model status</div>
+                <div class="metric-value" id="mStatus" style="font-size: 15px; margin-top: 6px;">—</div>
             </div>
         </div>
 
         <div class="card">
-            <h3>Detailní report</h3>
+            <h3>Detailed report</h3>
             <div class="report-row">
-                <span class="report-label">Non-manifold hrany</span>
+                <span class="report-label">Non-manifold edges</span>
                 <span class="report-val" id="rNonManifold">—</span>
             </div>
             <div class="report-row">
-                <span class="report-label">Invertované normály</span>
-                <span class="report-val" id="rNormaly">—</span>
+                <span class="report-label">Inverted normals</span>
+                <span class="report-val" id="rNormals">—</span>
             </div>
             <div class="report-row">
-                <span class="report-label">Objem</span>
-                <span class="report-val" id="rObjem">—</span>
+                <span class="report-label">Volume</span>
+                <span class="report-val" id="rVolume">—</span>
             </div>
             <div class="report-row">
-                <span class="report-label">Povrchová plocha</span>
-                <span class="report-val" id="rPovrch">—</span>
+                <span class="report-label">Surface area</span>
+                <span class="report-val" id="rSurface">—</span>
             </div>
         </div>
 
-        <button class="btn-primary" id="btnStahni">Stáhnout opravený STL soubor</button>
-        <button class="btn-secondary" onclick="resetForm()">Zpracovat další soubor</button>
+        <button class="btn-primary" id="btnDownload">Download repaired STL file</button>
+        <button class="btn-secondary" onclick="resetForm()">Process another file</button>
     </div>
 
 </div>
 
 <script>
-    let souborId = null;
-    let vybranySoubor = null;
+    let fileId = null;
+    let selectedFile = null;
 
     const uploadZone = document.getElementById("uploadZone");
     const fileInput = document.getElementById("fileInput");
-    const btnOprav = document.getElementById("btnOprav");
+    const btnRepair = document.getElementById("btnRepair");
     const slider = document.getElementById("slider");
     const sliderVal = document.getElementById("sliderVal");
 
@@ -208,32 +208,32 @@
     uploadZone.addEventListener("drop", e => {
         e.preventDefault();
         uploadZone.classList.remove("dragover");
-        const soubor = e.dataTransfer.files[0];
-        if (soubor) nastavSoubor(soubor);
+        const file = e.dataTransfer.files[0];
+        if (file) setFile(file);
     });
 
     fileInput.addEventListener("change", () => {
-        if (fileInput.files[0]) nastavSoubor(fileInput.files[0]);
+        if (fileInput.files[0]) setFile(fileInput.files[0]);
     });
 
-    function nastavSoubor(soubor) {
-        vybranySoubor = soubor;
-        uploadZone.querySelector("h3").textContent = soubor.name;
-        uploadZone.querySelector("p").textContent = (soubor.size / 1024 / 1024).toFixed(2) + " MB";
-        btnOprav.disabled = false;
-        btnOprav.textContent = "Opravit a optimalizovat";
+    function setFile(file) {
+        selectedFile = file;
+        uploadZone.querySelector("h3").textContent = file.name;
+        uploadZone.querySelector("p").textContent = (file.size / 1024 / 1024).toFixed(2) + " MB";
+        btnRepair.disabled = false;
+        btnRepair.textContent = "Repair and optimize";
         document.getElementById("result").classList.remove("active");
     }
 
-    btnOprav.addEventListener("click", async () => {
-        if (!vybranySoubor) return;
+    btnRepair.addEventListener("click", async () => {
+        if (!selectedFile) return;
 
         document.getElementById("loader").classList.add("active");
         document.getElementById("result").classList.remove("active");
-        btnOprav.disabled = true;
+        btnRepair.disabled = true;
 
         const formData = new FormData();
-        formData.append("soubor", vybranySoubor);
+        formData.append("soubor", selectedFile);
         formData.append("procento", slider.value);
 
         try {
@@ -248,54 +248,54 @@
                 return;
             }
 
-            souborId = data.soubor_id;
+            fileId = data.soubor_id;
 
-            document.getElementById("mTrojuhelniky").textContent = data.optimalizace.konecny_pocet.toLocaleString();
-            document.getElementById("mTrojuhelnikyPuvodni").textContent = "z původních " + data.optimalizace.puvodni_pocet.toLocaleString();
-            document.getElementById("mRedukce").textContent = data.optimalizace.redukce_procent + "%";
+            document.getElementById("mTriangles").textContent = data.optimalizace.konecny_pocet.toLocaleString();
+            document.getElementById("mTrianglesOriginal").textContent = "from " + data.optimalizace.puvodni_pocet.toLocaleString() + " original";
+            document.getElementById("mReduction").textContent = data.optimalizace.redukce_procent + "%";
 
             const watertight = data.analyza_po.watertight;
-            document.getElementById("mStav").innerHTML = watertight
-                ? '<span class="ok">Vodotěsný</span>'
-                : '<span class="err">Má chyby</span>';
+            document.getElementById("mStatus").innerHTML = watertight
+                ? '<span class="ok">Watertight</span>'
+                : '<span class="err">Has errors</span>';
 
             const nm = data.analyza_pred.non_manifold_edges;
             document.getElementById("rNonManifold").innerHTML = nm === 0
-                ? '<span class="ok">0 nalezeno</span>'
-                : `<span class="err">${nm} nalezeno</span>`;
+                ? '<span class="ok">None found</span>'
+                : `<span class="err">${nm} found</span>`;
 
             const inv = data.analyza_pred.inverted_normals;
-            document.getElementById("rNormaly").innerHTML = inv === 0
-                ? '<span class="ok">0 nalezeno</span>'
-                : `<span class="err">${inv} nalezeno</span>`;
+            document.getElementById("rNormals").innerHTML = inv === 0
+                ? '<span class="ok">None found</span>'
+                : `<span class="err">${inv} found</span>`;
 
-            document.getElementById("rObjem").textContent = data.analyza_pred.volume.toLocaleString();
-            document.getElementById("rPovrch").textContent = data.analyza_pred.surface_area.toLocaleString();
+            document.getElementById("rVolume").textContent = data.analyza_pred.volume.toLocaleString();
+            document.getElementById("rSurface").textContent = data.analyza_pred.surface_area.toLocaleString();
 
             document.getElementById("alertBox").innerHTML = "";
             document.getElementById("result").classList.add("active");
-            btnOprav.disabled = false;
+            btnRepair.disabled = false;
 
         } catch (e) {
             document.getElementById("loader").classList.remove("active");
-            document.getElementById("alertBox").innerHTML = `<div class="alert alert-err">Chyba při komunikaci se serverem.</div>`;
+            document.getElementById("alertBox").innerHTML = `<div class="alert alert-err">Error communicating with the server.</div>`;
             document.getElementById("result").classList.add("active");
-            btnOprav.disabled = false;
+            btnRepair.disabled = false;
         }
     });
 
-    document.getElementById("btnStahni").addEventListener("click", () => {
-        if (souborId) window.location.href = "/stahni/" + souborId;
+    document.getElementById("btnDownload").addEventListener("click", () => {
+        if (fileId) window.location.href = "/stahni/" + fileId;
     });
 
     function resetForm() {
-        vybranySoubor = null;
-        souborId = null;
+        selectedFile = null;
+        fileId = null;
         fileInput.value = "";
-        uploadZone.querySelector("h3").textContent = "Přetáhněte STL soubor sem";
-        uploadZone.querySelector("p").textContent = "nebo klikněte pro výběr souboru · max. 50 MB";
-        btnOprav.disabled = true;
-        btnOprav.textContent = "Vyberte soubor pro zpracování";
+        uploadZone.querySelector("h3").textContent = "Drag and drop your STL file here";
+        uploadZone.querySelector("p").textContent = "or click to browse · max 50 MB";
+        btnRepair.disabled = true;
+        btnRepair.textContent = "Select a file to get started";
         document.getElementById("result").classList.remove("active");
         document.getElementById("loader").classList.remove("active");
     }
